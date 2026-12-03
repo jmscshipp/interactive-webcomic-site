@@ -280,8 +280,14 @@ html {
 }
 
 .archive-button {
-  color: var(--light-text-color);
+  color: var(--inverse-text-color);
+  font-weight: bold;
   align-items: end;
+}
+
+.archive-read {
+  color: var(--light-text-color);
+  font-weight: normal;
 }
 
 .archive-button:hover {
@@ -643,7 +649,7 @@ html {
 }
 
 .dev-tool {
-  background-color: white;
+  background-color: salmon;
   font-family: monospace;
   display: flex;
   justify-content: center;

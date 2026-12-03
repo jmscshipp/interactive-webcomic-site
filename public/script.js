@@ -146,7 +146,7 @@ function saveVote(pageIndex, optionIndex) {
 function loadPageFromBookmark() {
   const bookmark = localStorage.getItem("bookmark");
   if (bookmark === null) navigateToPage(0);
-  else navigateToPage(bookmark);
+  else navigateToPage(parseInt(bookmark));
 
   // check if theres a new page after the bookmark (maybe use dates instead so it isn't showing old pages as 'new')
   // and display the notification accordingly...
@@ -468,6 +468,7 @@ function navigateToPage(index) {
   loadComments();
   updatePageViews();
   updateBookmark();
+  setUpArchive();
   window.scrollTo(window.innerWidth / 2, 0);
 }
 
@@ -564,6 +565,7 @@ function setColorTheme(themeKey) {
 // setting up archive page
 function setUpArchive() {
   const archiveParent = document.getElementById("archive-parent");
+  archiveParent.innerHTML = "";
   for (let i = pages.length - 1; i >= 0; i--) {
     const newDiv = document.createElement("div");
     newDiv.classList.add("horizontal");
@@ -578,6 +580,10 @@ function setUpArchive() {
     const newPageText = document.createElement("p");
     newPageText.textContent = `${i < 9 ? 0 : ""}${i + 1}`;
     newPageText.classList.add("archive-page-text");
+
+    if (i <= localStorage.getItem("bookmark")) {
+      newDiv.classList.add("archive-read");
+    }
 
     newDiv.addEventListener("click", () => {
       navButtonContainer.classList.remove("disabled");
@@ -651,7 +657,7 @@ async function updatePageViews() {
     console.error("Failed to update page views: ", error);
   }
 }
-/*
+
 // dev tools
 document.getElementById("dev-bookmark-button").addEventListener("click", () => {
   localStorage.setItem("bookmark", currentPageIndex);
@@ -662,16 +668,17 @@ document.getElementById("dev-storage-reset").addEventListener("click", () => {
 });
 
 document.getElementById("dev-refresh").addEventListener("click", () => {
+  document.getElementById("dev-page-label").textContent =
+    `current page: ${currentPageIndex}`;
   document.getElementById("dev-bookmark-label").textContent =
     `bookmarked page: ${localStorage.getItem("bookmark")}`;
-});*/
+});
 
 fetch("pages.json")
   .then((response) => response.json())
   .then((data) => {
     pages = data;
     syncTime();
-    setUpArchive();
     loadPageFromBookmark();
   })
   .catch((error) => {
