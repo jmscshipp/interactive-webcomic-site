@@ -250,7 +250,6 @@ function updateVotingCountdown() {
     (snap) => {
       clearInterval(votingTimerInterval);
       const endsAt = snap.data()?.votingEndTime;
-      console.log(endsAt);
       if (!endsAt?.toMillis) {
         voteAvailable = false;
         voteSubmitButton.disabled = true;
@@ -469,9 +468,7 @@ latestButtons.forEach((button) => {
 
 function navigateToPage(index) {
   currentPageIndex = index;
-  console.log(currentPageIndex);
   comicImage.src = "pages/" + pages[currentPageIndex].fileName;
-  console.log(typeof currentPageIndex);
   updateDescription();
   updateVoting();
   updateNavButtons();
@@ -493,9 +490,6 @@ function updateNavButtons() {
   });
   nextButtons.forEach((button) => {
     let length = pages.length - 1;
-    console.log(currentPageIndex);
-    console.log(length);
-    console.log(currentPageIndex === length);
     button.disabled = currentPageIndex === length;
   });
   latestButtons.forEach((button) => {
@@ -675,6 +669,7 @@ async function updatePageViews() {
 }
 
 // dev tools
+/*
 document.getElementById("dev-bookmark-button").addEventListener("click", () => {
   localStorage.setItem("bookmark", currentPageIndex);
 });
@@ -691,6 +686,7 @@ document.getElementById("dev-refresh").addEventListener("click", () => {
   document.getElementById("dev-lastvisit-label").textContent =
     `last visit: ${new Date(parseInt(localStorage.getItem("lastVisit")))}`;
 });
+*/
 
 fetch("pages.json")
   .then((response) => response.json())
