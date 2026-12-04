@@ -145,11 +145,19 @@ function saveVote(pageIndex, optionIndex) {
 
 function loadPageFromBookmark() {
   const bookmark = localStorage.getItem("bookmark");
-  if (bookmark === null) navigateToPage(0);
-  else navigateToPage(parseInt(bookmark));
+  if (bookmark === null) {
+    navigateToPage(0);
+  } else navigateToPage(parseInt(bookmark));
 
-  // check if theres a new page after the bookmark (maybe use dates instead so it isn't showing old pages as 'new')
-  // and display the notification accordingly...
+  const mostRecentPageDate =
+    new Date(pages[pages.length - 1].dateUploaded).getTime() +
+    24 * 60 * 60 * 1000;
+  const lastVisitDate = new Date(parseInt(localStorage.getItem("lastVisit")));
+
+  if (lastVisitDate < mostRecentPageDate && bookmark < pages.length - 1) {
+    document.querySelector(".notification").classList.remove("disabled");
+  }
+  localStorage.setItem("lastVisit", Date.now());
 }
 
 function updateBookmark() {
@@ -469,6 +477,7 @@ function navigateToPage(index) {
   updatePageViews();
   updateBookmark();
   setUpArchive();
+  document.querySelector(".notification").classList.add("disabled");
   window.scrollTo(window.innerWidth / 2, 0);
 }
 
@@ -672,6 +681,8 @@ document.getElementById("dev-refresh").addEventListener("click", () => {
     `current page: ${currentPageIndex}`;
   document.getElementById("dev-bookmark-label").textContent =
     `bookmarked page: ${localStorage.getItem("bookmark")}`;
+  document.getElementById("dev-lastvisit-label").textContent =
+    `last visit: ${new Date(parseInt(localStorage.getItem("lastVisit")))}`;
 });
 
 fetch("pages.json")
